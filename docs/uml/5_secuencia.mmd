@@ -1,0 +1,24 @@
+sequenceDiagram
+    actor U as Usuario
+    participant V as Vista Index
+    participant C as HomeController
+    participant F as FordEscapeCreator
+    participant B as CarBuilder
+    participant D as VehicleDefaults
+    participant R as IVehicleRepository
+    U->>V: Clic en "Add Escape"
+    V->>C: POST AddVehicle(Escape) + token CSRF
+    C->>C: Elige la fabrica "Escape"
+    C->>F: Create()
+    F->>B: new CarBuilder()
+    B->>D: Valores por defecto (Year = anio actual)
+    F->>B: SetBrand(Ford), SetModel(Escape), SetColor(Red)
+    F->>B: Build()
+    B-->>F: Car
+    F-->>C: Vehicle
+    C->>R: AddVehicle(vehicle)
+    C-->>V: 302 Redirect (PRG)
+    V->>C: GET /
+    C->>R: GetVehicles()
+    R-->>C: Lista de vehiculos
+    C-->>U: Tabla con Ford Escape Red

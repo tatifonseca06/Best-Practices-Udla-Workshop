@@ -40,15 +40,26 @@
                     <td>@vehicle.Gas.ToString("N1")</td>
                     <td>@(vehicle.IsEngineOn() ? "Encendido" : "Apagado")</td>
                     <td>
+                        @* Formularios POST: el tag helper <form asp-action> agrega
+                           automáticamente el token antifalsificación (CSRF). *@
                         @if (vehicle.IsEngineOn())
                         {
-                            <a asp-action="StopEngine" asp-route-id="@vehicle.ID">Apagar motor</a>
+                            <form class="d-inline" method="post" asp-action="StopEngine" asp-route-id="@vehicle.ID">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Apagar motor</button>
+                            </form>
                         }
                         else
                         {
-                            <a asp-action="StartEngine" asp-route-id="@vehicle.ID">Encender motor</a>
+                            <form class="d-inline" method="post" asp-action="StartEngine" asp-route-id="@vehicle.ID">
+                                <button type="submit" class="btn btn-sm btn-outline-success">Encender motor</button>
+                            </form>
                         }
-                        <a asp-action="AddGas" asp-route-id="@vehicle.ID">Llenar tanque</a>
+                        <form class="d-inline" method="post" asp-action="AddGas" asp-route-id="@vehicle.ID">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Llenar tanque</button>
+                        </form>
+                        <form class="d-inline" method="post" asp-action="Delete" asp-route-id="@vehicle.ID">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                        </form>
                     </td>
                 </tr>
             }
@@ -59,6 +70,8 @@
        Al agregar un modelo nuevo esta vista NO cambia. *@
     @foreach (var modelName in Model.AvailableModels)
     {
-        <a class="btn btn-primary m-1" asp-action="AddVehicle" asp-route-model="@modelName">Add @modelName</a>
+        <form class="d-inline" method="post" asp-action="AddVehicle" asp-route-model="@modelName">
+            <button type="submit" class="btn btn-primary m-1">Add @modelName</button>
+        </form>
     }
 </div>

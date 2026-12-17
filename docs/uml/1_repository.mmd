@@ -5,6 +5,7 @@ class HomeController {
   -IEnumerable~Creator~ _creators
   +Index() IActionResult
   +AddVehicle(model) IActionResult
+  +Delete(id) IActionResult
   -ExecuteOnVehicle(id, action) IActionResult
 }
 class IVehicleRepository {
@@ -12,17 +13,23 @@ class IVehicleRepository {
   +GetVehicles() ICollection~Vehicle~
   +AddVehicle(vehicle) void
   +Find(id) Vehicle
+  +UpdateVehicle(vehicle) bool
+  +DeleteVehicle(id) bool
 }
 class InMemoryVehicleRepository {
   -VehicleCollection _memoryCollection
   +GetVehicles() ICollection~Vehicle~
   +AddVehicle(vehicle) void
   +Find(id) Vehicle
+  +UpdateVehicle(vehicle) bool
+  +DeleteVehicle(id) bool
 }
 class DBVehicleRepository {
   +GetVehicles() ICollection~Vehicle~
   +AddVehicle(vehicle) void
   +Find(id) Vehicle
+  +UpdateVehicle(vehicle) bool
+  +DeleteVehicle(id) bool
 }
 class ServicesConfiguration {
   -IConfiguration _configuration

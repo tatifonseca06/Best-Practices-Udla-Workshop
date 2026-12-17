@@ -24,6 +24,16 @@ namespace Best_Practices.Repositories
             throw new NotImplementedException("Pendiente: el esquema de base de datos aún no está listo.");
         }
 
+        public bool UpdateVehicle(Vehicle vehicle)
+        {
+            throw new NotImplementedException("Pendiente: el esquema de base de datos aún no está listo.");
+        }
+
+        public bool DeleteVehicle(string id)
+        {
+            throw new NotImplementedException("Pendiente: el esquema de base de datos aún no está listo.");
+        }
+
         public ICollection<Vehicle> GetVehicles()
         {
             throw new NotImplementedException("Pendiente: el esquema de base de datos aún no está listo.");

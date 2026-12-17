@@ -16,6 +16,13 @@ namespace Best_Practices.Controllers
     /// Depende únicamente de abstracciones (IVehicleRepository y Creator), que el
     /// contenedor de dependencias inyecta por el constructor (DIP). No sabe si los
     /// datos están en memoria o en base de datos, ni cómo se arma cada modelo.
+    ///
+    /// Buenas prácticas HTTP:
+    ///  - Todas las acciones que modifican datos usan POST (antes eran GET: visitar
+    ///    un enlace, o que un buscador lo siguiera, podía crear o modificar vehículos).
+    ///  - [ValidateAntiForgeryToken] protege contra ataques CSRF.
+    ///  - Post/Redirect/Get: después de cada POST se redirige a Index, así refrescar
+    ///    la página no repite la operación.
     /// </summary>
     public class HomeController : Controller
     {
@@ -54,9 +61,10 @@ namespace Best_Practices.Controllers
 
         /// <summary>
         /// Acción genérica para agregar cualquier modelo usando su fábrica.
-        /// Ejemplo: /Home/AddVehicle?model=Escape
+        /// Ejemplo: POST /Home/AddVehicle con model=Escape
         /// </summary>
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult AddVehicle(string model)
         {
             var creator = _creators.FirstOrDefault(
@@ -78,20 +86,38 @@ namespace Best_Practices.Controllers
 
         // Rutas originales que se conservan por compatibilidad (los enlaces existentes
         // siguen funcionando). Delegan en AddVehicle para no duplicar lógica (DRY).
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult AddMustang() => AddVehicle("Mustang");
 
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult AddExplorer() => AddVehicle("Explorer");
 
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult StartEngine(string id) => ExecuteOnVehicle(id, v => v.StartEngine());
 
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult AddGas(string id) => ExecuteOnVehicle(id, v => v.AddGas());
 
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult StopEngine(string id) => ExecuteOnVehicle(id, v => v.StopEngine());
+
+        /// <summary>DELETE del CRUD: elimina un vehículo del repositorio.</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Delete(string id)
+        {
+            if (!_vehicleRepository.DeleteVehicle(id))
+            {
+                TempData[ErrorKey] = "Vehículo no encontrado";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
 
         /// <summary>
         /// Método auxiliar que elimina el try/catch repetido en StartEngine, AddGas y
@@ -111,6 +137,14 @@ namespace Best_Practices.Controllers
             try
             {
                 action(vehicle);
+
+                // UPDATE explícito: guarda el cambio en el repositorio. En memoria parece
+                // innecesario, pero con una base de datos es obligatorio, así que el
+                // controlador ya queda listo para el cambio.
+                if (!_vehicleRepository.UpdateVehicle(vehicle))
+                {
+                    TempData[ErrorKey] = "Vehículo no encontrado";
+                }
             }
             catch (InvalidOperationException ex)
             {

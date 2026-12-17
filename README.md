@@ -10,7 +10,7 @@ aplicados al aplicativo de automóviles de *Codificando Con Patrones Cía. Ltda.
 
 | Requerimiento | Patrón / técnica aplicada | Archivos principales |
 |---|---|---|
-| R1 – Add Mustang / Add Explorer (el repositorio “no funcionaba”) | **Repository** + Inyección de dependencias. El `Index` ya no lee el Singleton directamente. | `Controllers/HomeController.cs`, `Repositories/*` |
+| R1 – Add Mustang / Add Explorer (el repositorio “no funcionaba”) | **Repository** con CRUD completo + Inyección de dependencias. El `Index` ya no lee el Singleton directamente. Acciones con POST + token CSRF. | `Controllers/HomeController.cs`, `Repositories/*` |
 | R2 – Probar sin base de datos | Repositorio **en memoria** seleccionable por configuración (`Persistence:Provider`) | `appsettings.json`, `Infraestructure/DependencyInjection/ServicesConfiguration.cs` |
 | R3 – Año actual + 20 propiedades por defecto | **Builder** + `VehicleDefaults` (única fuente de valores por defecto) | `ModelBuilders/CarBuilder.cs`, `ModelBuilders/VehicleDefaults.cs` |
 | R4 – Nuevo modelo Ford Escape (Red) | **Factory Method** registrado en el contenedor DI (cumple OCP) | `Infraestructure/Factories/*` |
@@ -30,6 +30,9 @@ aplicados al aplicativo de automóviles de *Codificando Con Patrones Cía. Ltda.
 ### Singleton
 ![Singleton](docs/uml/4_singleton.png)
 
+### Secuencia: alta de un Ford Escape
+![Secuencia](docs/uml/5_secuencia.png)
+
 Las fuentes Mermaid de los diagramas están en `docs/uml/*.mmd`.
 
 ## Cómo ejecutar
@@ -37,7 +40,7 @@ Las fuentes Mermaid de los diagramas están en `docs/uml/*.mmd`.
 Requiere el [SDK de .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0).
 
 ```bash
-dotnet test "Best Practices.sln"        # 15 pruebas unitarias (xUnit)
+dotnet test "Best Practices.sln"        # 20 pruebas unitarias (xUnit)
 dotnet run --project BestPractices      # levanta la aplicación web
 ```
 

@@ -33,6 +33,9 @@ namespace Best_Practices.Models
         /// <summary>Identificador único. Solo lectura: se asigna una única vez en el constructor.</summary>
         public Guid ID { get; }
 
+        /// <summary>Momento de creación; permite listar los vehículos en orden de alta.</summary>
+        public DateTime CreatedAt { get; }
+
         public virtual int Tires { get; set; }
         public string Color { get; set; }
         public string Brand { get; set; }
@@ -63,6 +66,7 @@ namespace Best_Practices.Models
         protected Vehicle(string color, string brand, string model, double fuelLimit = 10)
         {
             ID = Guid.NewGuid();
+            CreatedAt = DateTime.UtcNow;
             Color = color;
             Brand = brand;
             Model = model;
