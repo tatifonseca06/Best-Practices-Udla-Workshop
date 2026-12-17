@@ -1,0 +1,42 @@
+classDiagram
+direction LR
+class VehicleDefaults {
+  <<static>>
+  +string Brand = "Ford"$
+  +string Model = "Mustang"$
+  +string Color = "Red"$
+  +int Year = DateTime.Now.Year$
+}
+class CarBuilder {
+  -string _brand
+  -string _model
+  -string _color
+  -int _year
+  +SetBrand(brand) CarBuilder
+  +SetModel(model) CarBuilder
+  +SetColor(color) CarBuilder
+  +SetYear(year) CarBuilder
+  +Build() Car
+}
+class Vehicle {
+  <<abstract>>
+  +Guid ID
+  +string Brand
+  +string Model
+  +string Color
+  +int Year
+  +double Gas
+  +AddGas() void
+  +StartEngine() void
+  +StopEngine() void
+}
+class Car {
+  +int Tires = 4
+}
+class Creator {
+  <<abstract>>
+}
+Creator ..> CarBuilder : director
+CarBuilder ..> VehicleDefaults : valores iniciales
+CarBuilder ..> Car : construye
+Vehicle <|-- Car

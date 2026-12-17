@@ -1,0 +1,41 @@
+classDiagram
+direction TB
+class HomeController {
+  -IVehicleRepository _vehicleRepository
+  -IEnumerable~Creator~ _creators
+  +Index() IActionResult
+  +AddVehicle(model) IActionResult
+  -ExecuteOnVehicle(id, action) IActionResult
+}
+class IVehicleRepository {
+  <<interface>>
+  +GetVehicles() ICollection~Vehicle~
+  +AddVehicle(vehicle) void
+  +Find(id) Vehicle
+}
+class InMemoryVehicleRepository {
+  -VehicleCollection _memoryCollection
+  +GetVehicles() ICollection~Vehicle~
+  +AddVehicle(vehicle) void
+  +Find(id) Vehicle
+}
+class DBVehicleRepository {
+  +GetVehicles() ICollection~Vehicle~
+  +AddVehicle(vehicle) void
+  +Find(id) Vehicle
+}
+class ServicesConfiguration {
+  -IConfiguration _configuration
+  +ConfigureServices(services) void
+  -ConfigureRepositories(services) void
+}
+class VehicleCollection {
+  <<Singleton>>
+  +VehicleCollection Instance$
+  +ICollection~Vehicle~ Vehicles
+}
+HomeController --> IVehicleRepository : depende de
+IVehicleRepository <|.. InMemoryVehicleRepository
+IVehicleRepository <|.. DBVehicleRepository
+InMemoryVehicleRepository --> VehicleCollection : usa
+ServicesConfiguration ..> IVehicleRepository : registra segun appsettings

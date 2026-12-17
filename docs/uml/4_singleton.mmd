@@ -1,0 +1,16 @@
+classDiagram
+direction LR
+class VehicleCollection {
+  <<sealed Singleton>>
+  -Lazy~VehicleCollection~ _instance$
+  +VehicleCollection Instance$
+  +object SyncRoot
+  +ICollection~Vehicle~ Vehicles
+  -VehicleCollection()
+}
+class InMemoryVehicleRepository {
+  +AddVehicle(vehicle) void
+  +Find(id) Vehicle
+  +GetVehicles() ICollection~Vehicle~
+}
+InMemoryVehicleRepository --> VehicleCollection : Instance + lock(SyncRoot)

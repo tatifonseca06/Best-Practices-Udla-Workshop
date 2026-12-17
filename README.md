@@ -1,56 +1,48 @@
-Pepito es un Ingeniero de Software Junior en Codificando Con Patrones Cía. Ltda. Se le ha encargado la tarea de completar los requerimientos funcionales del aplicativo de automóviles al que la empresa da soporte. 
+# Best Practices – Taller de patrones de diseño (UDLA)
 
-Los requisitos son los siguientes: 
+Solución del taller formativo sobre buenas prácticas, principios SOLID y patrones de diseño
+aplicados al aplicativo de automóviles de *Codificando Con Patrones Cía. Ltda.*
 
-- Implementar los métodos de agregar vehículos (add Mustang y add Explorer) en el Home Page. El programador anterior implementó un patrón repositorio que contiene los métodos CRUD para el repositorio de automóviles; sin embargo, el equipo de QA ha reportado que no funciona como se espera. 
- 
+📄 **Documento técnico:** [`docs/Documento_Tecnico_Patrones.docx`](docs/Documento_Tecnico_Patrones.docx)
+(problemas encontrados, restricciones, patrones seleccionados con su UML y justificación).
 
-- El equipo de base de datos ha comentado que el esquema de la base de datos no está listo. Por lo que se necesita buscar una forma de probar la funcionalidad sin tener que guardar en la base de datos, de tal forma que después se implemente la funcionalidad de base de datos cuando esté lista. 
+## Requerimientos y solución
 
-- El equipo de negocio ha solicitado agregar el año actual, y 20 propiedades más por defecto que se solicitarán en el siguiente sprint. Estas propiedades afectan a vehículo. Implementa un patrón de diseño para agregar propiedades por defecto, y como lo diseñarías para minimizar los cambios para el siguiente sprint. 
+| Requerimiento | Patrón / técnica aplicada | Archivos principales |
+|---|---|---|
+| R1 – Add Mustang / Add Explorer (el repositorio “no funcionaba”) | **Repository** + Inyección de dependencias. El `Index` ya no lee el Singleton directamente. | `Controllers/HomeController.cs`, `Repositories/*` |
+| R2 – Probar sin base de datos | Repositorio **en memoria** seleccionable por configuración (`Persistence:Provider`) | `appsettings.json`, `Infraestructure/DependencyInjection/ServicesConfiguration.cs` |
+| R3 – Año actual + 20 propiedades por defecto | **Builder** + `VehicleDefaults` (única fuente de valores por defecto) | `ModelBuilders/CarBuilder.cs`, `ModelBuilders/VehicleDefaults.cs` |
+| R4 – Nuevo modelo Ford Escape (Red) | **Factory Method** registrado en el contenedor DI (cumple OCP) | `Infraestructure/Factories/*` |
+| Transversal | **Singleton** corregido (thread-safe con `Lazy<T>`, constructor privado) | `Infraestructure/Singletons/VehicleCollection.cs` |
 
-- Se planea agregar un nuevo modelo. El Arquitecto de Software prevee que la unidad de negocio, planeará la introducción de más modelos por lo cual sugiere la implementación de un Factory Method. 
+## Diagramas UML
 
-  - Color: Red 
+### Repository + Inyección de dependencias
+![Repository](docs/uml/1_repository.png)
 
-  - Marca: Ford 
+### Builder + VehicleDefaults
+![Builder](docs/uml/2_builder.png)
 
-  - Modelo: Escape 
+### Factory Method
+![Factory Method](docs/uml/3_factory.png)
 
- 
+### Singleton
+![Singleton](docs/uml/4_singleton.png)
 
- 
+Las fuentes Mermaid de los diagramas están en `docs/uml/*.mmd`.
 
-Como primera parte del taller los alumnos tendrán: 
+## Cómo ejecutar
 
-Que analizar el código propuesto y deberán identificar que mejores prácticas, patrón o patrones se puede implementar para mejorar la solución. 
+Requiere el [SDK de .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0).
 
-Segundo deberán presentar en un documento explicativo de las mejores prácticas con el diseño UML del patrón o patrones a implementar y justificar el motivo de la propuesta. 
+```bash
+dotnet test "Best Practices.sln"        # 15 pruebas unitarias (xUnit)
+dotnet run --project BestPractices      # levanta la aplicación web
+```
 
- Y finalmente los alumnos procederán a clonar el repositorio base e implementar el patrón o los patrones propuestos en la una versión online (código debe tener comentarios) 
+## Cómo extender
 
- 
-
-FORMA DE TRABAJO: 
-
-Establezca grupos de trabajo de máximo 2 integrantes. 
-
- 
-
-ESPECIFICACIONES DE ENTREGA: 
-
-Documento técnico que contiene los siguientes puntos: 
-
-Identifica el problema dentro de las restricciones del proyecto: 	Describir los problemas encontrados en el escenario propuesto por el docente de una manera técnica identificando de manera correcta las limitaciones y restricciones. 
-
-Selecciona metodologías integrales para solucionar el problema: En el documento técnico explicar los patrones que seleccionan y justarlos de manera técnica  
-
- 
-
-Diseña una propuesta técnica para el problema considerando los recursos y restricciones del proyecto: 
-
-Prototipo de la solución aplicado el patrón de diseño, compartido en GIT 
-
- 
-
- 
+- **Nuevo modelo:** crear una clase que herede de `Creator` y registrarla con una línea en `ServicesConfiguration`. El controlador y la vista no cambian.
+- **Nueva propiedad por defecto:** agregar la propiedad en `Vehicle`, su valor en `VehicleDefaults` y asignarla en `CarBuilder.Build()`.
+- **Conectar la base de datos:** implementar `DBVehicleRepository` y poner `"Provider": "Database"` en `appsettings.json`.

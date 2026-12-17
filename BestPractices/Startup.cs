@@ -24,7 +24,8 @@ namespace Best_Practices
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            var dependencyInjection = new ServicesConfiguration();
+            // La configuración se pasa para elegir el repositorio (InMemory o Database).
+            var dependencyInjection = new ServicesConfiguration(Configuration);
             services.AddControllersWithViews();
             dependencyInjection.ConfigureServices(services);
 

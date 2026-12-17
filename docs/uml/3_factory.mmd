@@ -1,0 +1,33 @@
+classDiagram
+direction TB
+class Creator {
+  <<abstract>>
+  +ModelName* string
+  +Create()* Vehicle
+}
+class FordMustangCreator {
+  +ModelName = "Mustang"
+  +Create() Vehicle
+}
+class FordExplorerCreator {
+  +ModelName = "Explorer"
+  +Create() Vehicle
+}
+class FordEscapeCreator {
+  +ModelName = "Escape"
+  +Create() Vehicle
+}
+class Vehicle {
+  <<abstract>>
+}
+class Car
+class HomeController {
+  -IEnumerable~Creator~ _creators
+  +AddVehicle(model) IActionResult
+}
+Creator <|-- FordMustangCreator
+Creator <|-- FordExplorerCreator
+Creator <|-- FordEscapeCreator
+Creator ..> Vehicle : crea
+Vehicle <|-- Car
+HomeController --> Creator : usa la abstraccion
